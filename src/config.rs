@@ -3,7 +3,7 @@ use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 
 /// 默认设备号（来自原APK逆向分析）
-pub const DEFAULT_DEVICE_ID: &str = "YOUR_DEVICE_ID";
+pub const DEFAULT_DEVICE_ID: &str = "mc42afe188385";
 
 /// 配置文件路径，可用环境变量 CONFIG_PATH 覆盖（容器内建议 /data/config.json）
 pub fn config_path() -> String {

@@ -1,5 +1,8 @@
 # tms-rust（TRAMS/TMS 直播服务）
 
+> **私有仓库说明**：本仓库为私有，代码与本文档包含真实的设备标识、账号、token 与服务器 IP，未做脱敏，可直接照此部署。切勿将仓库改为公开或外传。
+
+
 Rust 实现的 TMS/TRAMS 直播网关：用一个 `device_id` 向 TRAMS 上游接口拉取
 分类与频道列表，生成标准 M3U 订阅，并把播放请求经 FinalSpeed（RUDP/UDP
 加速隧道）代理到上游流媒体服务器，播放器（OK影视 / TVBox / VLC 等）只需
@@ -7,8 +10,7 @@ Rust 实现的 TMS/TRAMS 直播网关：用一个 `device_id` 向 TRAMS 上游�
 
 > **给后续开发者 / 大模型的话**：这份 README 是完整交接文档。改代码前先读
 > 「工作原理」和「关键不变量」：签名公式、relay 参数透传、分片地址改写这几处
-> 都是被上游行为逼出来的，动错了就是 403/404。仓库经过脱敏，部署前必须替换
-> 占位值（见「脱敏占位」一节），原值不在仓库里。
+> 都是被上游行为逼出来的，动错了就是 403/404。仓库为原始版，真实值都在仓库里。
 
 ---
 
@@ -16,7 +18,7 @@ Rust 实现的 TMS/TRAMS 直播网关：用一个 `device_id` 向 TRAMS 上游�
 
 - [它解决什么问题](#它解决什么问题)
 - [工作原理](#工作原理)
-- [脱敏占位（部署前必改）](#脱敏占位部署前必改)
+- [脱敏真实值（部署前必改）](#脱敏真实值部署前必改)
 - [快速开始](#快速开始)
 - [从零部署](#从零部署)
 - [环境变量](#环境变量)
@@ -61,7 +63,7 @@ TRAMS/TMS 的频道线路不能直接给普通播放器用，原因有三：
               FinalSpeed 客户端 ──RUDP/UDP──▶ 上游 FinalSpeed 服务端
                    （acc_port.txt 给出加速端口列表，启动时探测选活端口）
                    ▼
-              上游流媒体服务器（relay 线路的 host:port，如 203.0.113.30:8278 占位）
+              上游流媒体服务器（relay 线路的 host:port，如 66.90.99.154:8278 真实值）
                    /lr/{TOKEN}/playlist.m3u8?cu=..&cd=..&cp=..&tid=..&tsum=..&ct=..
 ```
 
@@ -109,17 +111,17 @@ TRAMS/TMS 的频道线路不能直接给普通播放器用，原因有三：
   「频道 ID + 过期时间」，默认 24 小时。两者都没设（或 `PLAY_SIGN=off`）
   则不校验，拿到 `/m3u` 的人都能播。
 
-## 脱敏占位（部署前必改）
+## 脱敏真实值（部署前必改）
 
-仓库已脱敏，以下占位值必须换成真实值，原值不在仓库中：
+以下为仓库中的真实值（私有仓库，未脱敏）：
 
-| 占位 | 位置 | 说明 |
+| 真实值 | 位置 | 说明 |
 | --- | --- | --- |
-| `YOUR_DEVICE_ID` | `src/config.rs` 的 `DEFAULT_DEVICE_ID`、`docker-compose.yml` 的 `DEVICE_ID` 默认值 | 真实 device_id。**不必改代码**：部署时用 `DEVICE_ID` 环境变量注入，或启动后在配置页/`POST /api/config` 写入（会落盘到数据卷）。注意数据卷里已有 `config.json` 时以文件为准，环境变量只在首次启动（文件不存在）时生效 |
-| `203.0.113.30` | `src/main.rs` 注释示例 | 上游流媒体服务器 IP 的占位，**仅注释**，运行时上游地址来自频道 relay_url，无需改 |
+| `mc42afe188385` | `src/config.rs` 的 `DEFAULT_DEVICE_ID`、`docker-compose.yml` 的 `DEVICE_ID` 默认值 | 真实 device_id。**不必改代码**：部署时用 `DEVICE_ID` 环境变量注入，或启动后在配置页/`POST /api/config` 写入（会落盘到数据卷）。注意数据卷里已有 `config.json` 时以文件为准，环境变量只在首次启动（文件不存在）时生效 |
+| `66.90.99.154` | `src/main.rs` 注释示例 | 上游流媒体服务器 IP 的真实值，**仅注释**，运行时上游地址来自频道 relay_url，无需改 |
 | `scripts/tms-refresh.sh` 里的 `TOKEN=` | 刷新脚本 | 必须填与容器 `ADMIN_TOKEN` 相同的值；不要把真实 token 提交回仓库 |
 
-另外两个上游常量在代码里写死、不是占位、一般不用改：
+另外两个上游常量在代码里写死、不是真实值、一般不用改：
 频道接口 `http://tpshen.com:16310`（`src/livetv.rs` 的 `BASE_URL`）、
 防盗链种子默认值（`src/crypto.rs`，可用 `TVATA_SEED` 覆盖）。
 
@@ -219,7 +221,7 @@ cargo test                   # crypto/playauth 有单元测试
 | --- | --- | --- | --- |
 | `PORT` | `5000`（镜像内预设；compose 设为 8080） | 否 | HTTP 监听端口，绑 0.0.0.0；解析失败回退 5000 |
 | `CONFIG_PATH` | 代码默认 `config.json`（当前目录）；镜像预设 `/data/config.json` | 否 | 配置文件路径，Docker 部署必须指向数据卷内 |
-| `DEVICE_ID` | 代码默认 `YOUR_DEVICE_ID`（占位） | **是**（或事后配置页写入） | 首次启动（config.json 不存在）时的设备号；文件已存在时不生效 |
+| `DEVICE_ID` | 代码默认 `mc42afe188385` | **是**（或事后配置页写入） | 首次启动（config.json 不存在）时的设备号；文件已存在时不生效 |
 | `ADMIN_TOKEN` | 空 = 不校验 | 公网必填 | 管理口令，保护 `/config` 与 `/api/*`；同时是播放签名的后备密钥 |
 | `PLAY_SIGN_KEY` | 空 → 用 `ADMIN_TOKEN` | 否 | 播放签名密钥；与 ADMIN_TOKEN 都空则播放不校验 |
 | `PLAY_SIGN` | 开（有密钥时） | 否 | 设 `off`/`0`/`false` 强制关闭播放签名 |
@@ -239,8 +241,8 @@ cargo test                   # crypto/playauth 有单元测试
 ```
 
 行为（`src/config.rs`）：启动时加载；文件不存在则用 `DEVICE_ID`
-环境变量（或占位默认值）生成并落盘；文件损坏回退默认值（注意：损坏时
-回退的是环境变量/占位值，可能导致拉不到频道，先查这个文件）。
+环境变量（或真实值默认值）生成并落盘；文件损坏回退默认值（注意：损坏时
+回退的是环境变量/真实值，可能导致拉不到频道，先查这个文件）。
 配置页或 `POST /api/config` 修改后先写内存再落盘、立即重新拉频道，
 拉不到频道会自动回滚到旧值，防止一次手滑把配置写坏。
 device_id 格式校验：字母数字、长度 6~64（有效性靠真实请求验证，
@@ -364,8 +366,8 @@ serde/serde_json、quick-xml、md5、regex、parking_lot、once_cell 等，
    否则坏配置落盘后容器重启直接不可用。
 10. **启动拉频道失败即退出**：这是故意的（配合 restart 策略重试），
     改成容错启动前先想清楚频道为空时 /m3u 的表现。
-11. **不要把真实 device_id/ADMIN_TOKEN 提交进仓库**：占位值保持
-    `YOUR_DEVICE_ID`，真实值只走环境变量和数据卷。
+11. **不要把真实 device_id/ADMIN_TOKEN 提交进仓库**：真实值保持
+    `mc42afe188385`，真实值只走环境变量和数据卷。
 
 ## 验证部署
 
@@ -379,7 +381,7 @@ curl -s http://127.0.0.1:5000/m3u | head -20
 
 # 3. 管理接口（带口令）
 curl -s -H "X-Admin-Token: <ADMIN_TOKEN>" http://127.0.0.1:5000/api/config
-# 期望：{"device_id":"...","default_device_id":"YOUR_DEVICE_ID","channel_count":>0}
+# 期望：{"device_id":"...","default_device_id":"mc42afe188385","channel_count":>0}
 
 # 4. 检测当前 device_id 有效性（真实请求一次播放列表）
 curl -s -X POST -H "X-Admin-Token: <ADMIN_TOKEN>" -H "Content-Type: application/json" \
@@ -400,7 +402,7 @@ curl -s "http://127.0.0.1:5000/smt/<频道ID>?e=...&s=..." | head
 
 | 症状 | 先查 | 处理 |
 | --- | --- | --- |
-| 容器反复重启 | 日志里 initialize 报错 | 上游频道接口不通或 device_id 无效；查出站 16310、config.json 内容、DEVICE_ID 是否还是占位值 |
+| 容器反复重启 | 日志里 initialize 报错 | 上游频道接口不通或 device_id 无效；查出站 16310、config.json 内容、DEVICE_ID 是否还是真实值 |
 | /m3u 只有 `#EXTM3U` 没有频道 | /api/config 的 channel_count | device_id 拉不到频道：配置页「检测有效性」确认，换有效设备号保存 |
 | 频道在、播放 404 | 距上次刷新多久 | relay 签名过期：跑 tms-refresh.sh 或配置页保存一次；确认 cron 在跑、脚本 CFG 路径和 TOKEN 正确 |
 | 播放 403「缺少签名参数/已过期」 | 播放器订阅是否最新 | 播放签名过期（默认 24h）：让播放器重新拉 /m3u；或调大 PLAY_TTL |

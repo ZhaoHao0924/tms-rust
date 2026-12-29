@@ -204,8 +204,8 @@ impl AppState {
 
 /// 解析上游地址，返回 (host, port, 目录前缀, 透传的鉴权参数)
 ///
-/// 例：`http://203.0.113.30:8278/lr/TOKEN/playlist.m3u8?cu=..&cd=..&cp=..&tid={TID}&tsum={TSUM}`
-/// 得到 `("203.0.113.30", 8278, "/lr/TOKEN/", [("cu",".."), ("cd",".."), ("cp","..")])`
+/// 例：`http://66.90.99.154:8278/lr/TOKEN/playlist.m3u8?cu=..&cd=..&cp=..&tid={TID}&tsum={TSUM}`
+/// 得到 `("66.90.99.154", 8278, "/lr/TOKEN/", [("cu",".."), ("cd",".."), ("cp","..")])`
 ///
 /// tid/tsum 由本地重新生成、ct 本地计算，其余参数原样透传。
 fn parse_upstream(url_str: &str) -> Option<(String, u16, String, Vec<(String, String)>)> {
@@ -1391,7 +1391,7 @@ const CONFIG_HTML: &str = r#"<!DOCTYPE html>
 
   <div class="card">
     <label for="did">device_id</label>
-    <input id="did" spellcheck="false" autocomplete="off" placeholder="例如 YOUR_DEVICE_ID">
+    <input id="did" spellcheck="false" autocomplete="off" placeholder="例如 mc42afe188385">
     <div class="btns">
       <button id="btnCheck">检测有效性</button>
       <button id="btnSave" class="primary">保存并生效</button>

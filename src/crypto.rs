@@ -135,9 +135,9 @@ mod tests {
 
     #[test]
     fn test_sign_uri_matches_known_value() {
-        // 抓包实测值：/lr/{TOKEN}/playlist.m3u8 + YOUR_DEVICE_ID + 20799
+        // 抓包实测值：/lr/{TOKEN}/playlist.m3u8 + mc42afe188385 + 20799
         let uri = "/lr/dLQ2dLT7jBnGQUI4zUOh3T_upC2yxU2gpN_4VPnaAm/playlist.m3u8";
-        let check = format!("{}{}{}{}", DEFAULT_SEED, uri, "YOUR_DEVICE_ID", 20799);
+        let check = format!("{}{}{}{}", DEFAULT_SEED, uri, "mc42afe188385", 20799);
         let tsum = format!("{:x}", md5::compute(check.as_bytes()));
         assert_eq!(tsum, "8222c31161dd73ed0e261d8463cd252a");
     }

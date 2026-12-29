@@ -10,7 +10,7 @@ services:
     environment:
       - PORT=8080
       - RUST_LOG=info
-      - DEVICE_ID=${DEVICE_ID:-YOUR_DEVICE_ID}
+      - DEVICE_ID=${DEVICE_ID:-mc42afe188385}
     volumes:
       # 持久化 device_id 配置，重建容器不丢
       - tms-data:/data
