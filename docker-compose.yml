@@ -1,0 +1,19 @@
+services:
+  tms:
+    build: .
+    image: tms-rust:latest
+    container_name: tms
+    restart: unless-stopped
+    ports:
+      # 宿主机端口可自定义：HOST_PORT=9000 docker compose up -d
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      - PORT=8080
+      - RUST_LOG=info
+      - DEVICE_ID=${DEVICE_ID:-YOUR_DEVICE_ID}
+    volumes:
+      # 持久化 device_id 配置，重建容器不丢
+      - tms-data:/data
+
+volumes:
+  tms-data:
